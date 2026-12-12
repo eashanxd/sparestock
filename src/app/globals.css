@@ -147,3 +147,11 @@
         transform: translateY(-3px);
     }
 }
+
+html:has(#browse-title) {
+    scrollbar-width: none;
+}
+
+html:has(#browse-title)::-webkit-scrollbar {
+    display: none;
+}
