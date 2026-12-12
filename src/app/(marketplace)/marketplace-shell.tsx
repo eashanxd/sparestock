@@ -79,7 +79,7 @@ export default function MarketplaceShell({
                         )}
 
                         <Link
-                            href="/login"
+                            href="/listings/new"
                             className={buttonVariants({
                                 variant: "default",
                                 className: "bg-[#F0BE6F] text-[#302516] hover:bg-[#FFD593]",

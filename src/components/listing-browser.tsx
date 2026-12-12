@@ -8,56 +8,9 @@ type Listing = {
     title: string
     category: string
     condition: string
-    owner: string
+    owner?: string
     photo?: string
 }
-
-const listings: Listing[] = [
-    {
-        id: "lab-coat",
-        title: "White lab coat · Size M",
-        category: "Campus essentials",
-        condition: "Lightly used",
-        owner: "Josh",
-    },
-    {
-        id: "scientific-calculator",
-        title: "Casio fx-991ES Plus calculator",
-        category: "Campus essentials",
-        condition: "Working, worn keys",
-        owner: "Mark",
-    },
-    {
-        id: "engineering-drawing-kit",
-        title: "Engineering drawing kit",
-        category: "Stationery",
-        condition: "Complete set",
-        owner: "Riya",
-    },
-    {
-        id: "desk-lamp",
-        title: "Adjustable LED desk lamp",
-        category: "Room essentials",
-        condition: "Working, minor scratches",
-        owner: "Ananya",
-    },
-    {
-        id: "extension-board",
-        title: "Three-socket extension board",
-        category: "Electronics",
-        condition: "Good",
-        owner: "Kabir",
-    },
-    {
-        id: "badminton-racket",
-        title: "Badminton racket with cover",
-        category: "Sports",
-        condition: "Used, grip worn",
-        owner: "Meera",
-    },
-]
-
-const categories = ["All", ...new Set(listings.map((item) => item.category))]
 
 function ListingCard({ item }: { item: Listing }) {
     return (
@@ -80,16 +33,22 @@ function ListingCard({ item }: { item: Listing }) {
                     {item.title}
                 </h2>
                 <p className="text-sm text-[#50563F]">
-                    {item.condition} · Listed by {item.owner}
+                    {item.condition}
+                    {item.owner && <> · Listed by {item.owner}</>}
                 </p>
             </div>
         </article>
     )
 }
 
-export default function ListingBrowser() {
+export default function ListingBrowser({ listings }: { listings: Listing[] }) {
     const [query, setQuery] = useState("")
     const [category, setCategory] = useState("All")
+
+    const categories = [
+        "All",
+        ...new Set(listings.map((item) => item.category)),
+    ]
 
     const search = query.trim().toLowerCase()
     const visibleListings = listings.filter((item) =>
