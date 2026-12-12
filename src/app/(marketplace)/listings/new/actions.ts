@@ -29,8 +29,23 @@ export async function publishListing(_previous: string, formData: FormData) {
         return "One of the fields exceeds its character limit."
     }
 
+    const { data: membership, error: membershipError } = await supabase
+        .from("community_memberships")
+        .select("community_id")
+        .eq("user_id", user.id)
+        .maybeSingle()
+
+    if (membershipError) {
+        return "Couldn’t load your campus. Please try again."
+    }
+
+    if (!membership) {
+        return "Your account doesn’t belong to a campus yet."
+    }
+
     const { error } = await supabase.from("listings").insert({
         owner_id: user.id,
+        community_id: membership.community_id,
         title,
         description,
         category,

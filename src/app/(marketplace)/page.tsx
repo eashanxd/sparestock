@@ -8,21 +8,60 @@ async function PublishedListings() {
     await connection()
 
     const supabase = await createClient()
-    const { data: listings, error } = await supabase
+    const { data: { user } } = await supabase.auth.getUser()
+
+    let memberCampusId: string | null = null
+
+    if (user) {
+        const { data: membership, error } = await supabase
+            .from("community_memberships")
+            .select("community_id")
+            .eq("user_id", user.id)
+            .maybeSingle()
+
+        if (error) {
+            return <p role="alert">Couldn’t load your campus. Try refreshing.</p>
+        }
+
+        if (!membership) {
+            return <p>You need a campus membership to browse as a member.</p>
+        }
+
+        memberCampusId = membership.community_id
+    }
+
+    let listingsQuery = supabase
         .from("listings")
-        .select("id, title, category, condition")
+        .select("id, title, category, condition, community_id")
         .eq("status", "published")
         .order("created_at", { ascending: false })
 
-    if (error) {
-        return (
-            <p role="status" className="text-sm text-[#8C462B]">
-                Couldn’t load listings. Try refreshing the page.
-            </p>
-        )
+    let communitiesQuery = supabase
+        .from("communities")
+        .select("id, name")
+        .order("name")
+
+    if (memberCampusId !== null) {
+        listingsQuery = listingsQuery.eq("community_id", memberCampusId)
+        communitiesQuery = communitiesQuery.eq("id", memberCampusId)
     }
 
-    return <ListingBrowser listings={listings ?? []} />
+    const [listingsResult, communitiesResult] = await Promise.all([
+        listingsQuery,
+        communitiesQuery,
+    ])
+
+    if (listingsResult.error || communitiesResult.error) {
+        return <p role="alert">Couldn’t load listings. Try refreshing.</p>
+    }
+
+    return (
+        <ListingBrowser
+            listings={listingsResult.data ?? []}
+            communities={communitiesResult.data ?? []}
+            memberCampusId={memberCampusId}
+        />
+    )
 }
 
 export default function HomePage() {

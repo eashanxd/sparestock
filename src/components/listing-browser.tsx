@@ -8,11 +8,23 @@ type Listing = {
     title: string
     category: string
     condition: string
+    community_id: string | null
     owner?: string
     photo?: string
 }
 
-function ListingCard({ item }: { item: Listing }) {
+type Community = {
+    id: string
+    name: string
+}
+
+function ListingCard({
+    item,
+    campusName,
+}: {
+    item: Listing
+    campusName?: string
+}) {
     return (
         <article className="overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6]">
             <div className="relative aspect-[16/10] bg-[#EDE6D2]">
@@ -36,40 +48,74 @@ function ListingCard({ item }: { item: Listing }) {
                     {item.condition}
                     {item.owner && <> · Listed by {item.owner}</>}
                 </p>
+                {campusName && (
+                    <p className="text-xs font-medium text-[#50563F]">
+                        {campusName}
+                    </p>
+                )}
             </div>
         </article>
     )
 }
 
-export default function ListingBrowser({ listings }: { listings: Listing[] }) {
+export default function ListingBrowser({
+    listings,
+    communities,
+    memberCampusId,
+}: {
+    listings: Listing[]
+    communities: Community[]
+    memberCampusId: string | null
+}) {
+    const [campusId, setCampusId] = useState("")
     const [query, setQuery] = useState("")
-    const [category, setCategory] = useState("All")
+    const [category, setCategory] = useState<string | null>(null)
 
-    const categories = [
-        "All",
-        ...new Set(listings.map((item) => item.category)),
-    ]
-
+    const campusNames = new Map(communities.map(({ id, name }) => [id, name]))
+    const selectedCampusId = memberCampusId ?? campusId
+    const categories = [null, ...new Set(listings.map((item) => item.category))]
     const search = query.trim().toLowerCase()
+
     const visibleListings = listings.filter((item) =>
-        (category === "All" || item.category === category) &&
+        (selectedCampusId === "" || item.community_id === selectedCampusId) &&
+        (category === null || item.category === category) &&
         `${item.title} ${item.category}`.toLowerCase().includes(search)
     )
     const resultCount = visibleListings.length
 
     return (
         <section aria-labelledby="browse-title" className="space-y-5">
+            {memberCampusId !== null ? (
+                <p className="text-sm font-semibold text-[#353B26]">
+                    {campusNames.get(memberCampusId) ?? "Your campus"}
+                </p>
+            ) : (
+                <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    Campus
+                    <select
+                        value={campusId}
+                        onChange={(event) => setCampusId(event.target.value)}
+                        className="rounded-lg border border-[#A89B76] bg-[#FFFCF6] px-3 py-2 text-sm"
+                    >
+                        <option value="">All campuses</option>
+                        {communities.map(({ id, name }) => (
+                            <option key={id} value={id}>{name}</option>
+                        ))}
+                    </select>
+                </label>
+            )}
+
             <div className="flex flex-col gap-3 rounded-2xl border border-[#E4D9BC] bg-inherit p-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex flex-wrap gap-2">
                     {categories.map((name) => (
                         <button
-                            key={name}
+                            key={name === null ? "all-categories" : `category-${name}`}
                             type="button"
                             aria-pressed={category === name}
                             onClick={() => setCategory(name)}
                             className="rounded-full border border-[#A89B76] px-4 py-2 text-sm font-medium hover:bg-[#F7E5BC] aria-pressed:border-[#353B26] aria-pressed:bg-[#353B26] aria-pressed:text-[#FFF3DD]"
                         >
-                            {name}
+                            {name ?? "All categories"}
                         </button>
                     ))}
                 </div>
@@ -91,18 +137,27 @@ export default function ListingBrowser({ listings }: { listings: Listing[] }) {
             {resultCount > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {visibleListings.map((item) => (
-                        <ListingCard key={item.id} item={item} />
+                        <ListingCard
+                            key={item.id}
+                            item={item}
+                            campusName={
+                                item.community_id === null
+                                    ? undefined
+                                    : campusNames.get(item.community_id)
+                            }
+                        />
                     ))}
                 </div>
             ) : (
                 <div className="rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] p-6">
-                    <p>No items match your search.</p>
+                    <p>No items match your filters.</p>
                     <button
                         type="button"
                         className="mt-2 text-sm font-semibold underline"
                         onClick={() => {
+                            setCampusId("")
                             setQuery("")
-                            setCategory("All")
+                            setCategory(null)
                         }}
                     >
                         Clear filters
