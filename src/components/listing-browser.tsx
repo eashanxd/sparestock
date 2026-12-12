@@ -3,6 +3,16 @@
 import Image from "next/image"
 import { useState } from "react"
 
+import { GraduationCap } from "lucide-react"
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+
 type Listing = {
     id: string
     title: string
@@ -18,6 +28,11 @@ type Community = {
     name: string
 }
 
+const controlFeedback =
+    "hover:border-[#726D4C] focus-visible:border-[#59623B] " +
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#59623B] " +
+    "motion-safe:transition-colors motion-safe:duration-150"
+
 function ListingCard({
     item,
     campusName,
@@ -26,14 +41,14 @@ function ListingCard({
     campusName?: string
 }) {
     return (
-        <article className="overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6]">
-            <div className="relative aspect-[16/10] bg-[#EDE6D2]">
+        <article className="group overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] shadow-sm hover:border-[#B9AA7D] hover:shadow-md motion-safe:transition-[translate,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-1">
+            <div className="relative aspect-[16/10] overflow-hidden bg-[#EDE6D2]">
                 <Image
                     src={item.photo || "/listing-placeholder.png"}
                     alt={item.photo ? item.title : ""}
                     fill
                     sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
                 />
             </div>
 
@@ -72,48 +87,82 @@ export default function ListingBrowser({
     const [category, setCategory] = useState<string | null>(null)
 
     const campusNames = new Map(communities.map(({ id, name }) => [id, name]))
+    const campusOptions = [
+        { value: "", label: "All campuses" },
+        ...communities.map(({ id, name }) => ({ value: id, label: name })),
+    ]
     const selectedCampusId = memberCampusId ?? campusId
-    const categories = [null, ...new Set(listings.map((item) => item.category))]
     const search = query.trim().toLowerCase()
 
-    const visibleListings = listings.filter((item) =>
+    const matchingListings = listings.filter((item) =>
         (selectedCampusId === "" || item.community_id === selectedCampusId) &&
-        (category === null || item.category === category) &&
         `${item.title} ${item.category}`.toLowerCase().includes(search)
     )
+
+    const availableCategories = [
+        ...new Set(matchingListings.map((item) => item.category)),
+    ]
+
+    const activeCategory =
+        category !== null && availableCategories.includes(category)
+            ? category
+            : null
+
+    const categories =
+        availableCategories.length > 0 ? [null, ...availableCategories] : []
+
+    const visibleListings = matchingListings.filter(
+        (item) => activeCategory === null || item.category === activeCategory
+    )
+
     const resultCount = visibleListings.length
 
     return (
         <section aria-labelledby="browse-title" className="space-y-5">
             {memberCampusId !== null ? (
-                <p className="text-sm font-semibold text-[#353B26]">
+                <p className="inline-flex items-center gap-2 rounded-lg border border-[#B9AA7D] bg-[#F7E5BC] px-3 py-2 text-sm font-semibold text-[#353B26]">
+                    <GraduationCap aria-hidden="true" className="size-4 shrink-0" />
                     {campusNames.get(memberCampusId) ?? "Your campus"}
                 </p>
             ) : (
-                <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    Campus
-                    <select
-                        value={campusId}
-                        onChange={(event) => setCampusId(event.target.value)}
-                        className="rounded-lg border border-[#A89B76] bg-[#FFFCF6] px-3 py-2 text-sm"
+                <Select
+                    items={campusOptions}
+                    value={campusId}
+                    onValueChange={(value) => setCampusId(value ?? "")}
+                >
+                    <SelectTrigger
+                        aria-label="Filter by campus"
+                        className="w-full gap-2 rounded-lg border-[#B9AA7D] bg-[#FFFCF6] px-3 text-[#353B26] shadow-sm hover:border-[#8A805C] hover:bg-[#F7E5BC] focus-visible:ring-[#59623B]/40 motion-safe:transition-colors sm:w-64"
                     >
-                        <option value="">All campuses</option>
-                        {communities.map(({ id, name }) => (
-                            <option key={id} value={id}>{name}</option>
-                        ))}
-                    </select>
-                </label>
+                        <GraduationCap aria-hidden="true" className="size-4 shrink-0" />
+                        <SelectValue placeholder="Choose a campus" />
+                    </SelectTrigger>
+
+                    <SelectContent className="rounded-xl border border-[#D2C5A5] bg-[#FFFCF6] text-[#353B26] shadow-lg">
+                        <SelectGroup className="motion-safe:animate-[campus-options-in_150ms_ease-out_both]">
+                            {campusOptions.map(({ value, label }) => (
+                                <SelectItem
+                                    key={value}
+                                    value={value}
+                                    className="rounded-md focus:bg-[#F7E5BC] focus:text-[#353B26] data-[highlighted]:bg-[#F7E5BC] data-[highlighted]:text-[#353B26] motion-safe:transition-colors motion-safe:duration-100"
+                                >
+                                    {label}
+                                </SelectItem>
+                            ))}
+                        </SelectGroup>
+                    </SelectContent>
+                </Select>
             )}
 
             <div className="flex flex-col gap-3 rounded-2xl border border-[#E4D9BC] bg-inherit p-3 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 empty:hidden">
                     {categories.map((name) => (
                         <button
                             key={name === null ? "all-categories" : `category-${name}`}
                             type="button"
-                            aria-pressed={category === name}
+                            aria-pressed={activeCategory === name}
                             onClick={() => setCategory(name)}
-                            className="rounded-full border border-[#A89B76] px-4 py-2 text-sm font-medium hover:bg-[#F7E5BC] aria-pressed:border-[#353B26] aria-pressed:bg-[#353B26] aria-pressed:text-[#FFF3DD]"
+                            className="rounded-full border border-[#A89B76] px-4 py-2 text-sm font-medium hover:border-[#B68A42] hover:bg-[#F7E5BC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#59623B] aria-pressed:border-[#353B26] aria-pressed:bg-[#353B26] aria-pressed:text-[#FFF3DD] motion-safe:transition motion-safe:duration-150 motion-safe:active:scale-[0.97]"
                         >
                             {name ?? "All categories"}
                         </button>
@@ -126,7 +175,7 @@ export default function ListingBrowser({
                     placeholder="Search items"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    className="w-full rounded-lg border border-[#A89B76] bg-[#FAF5E9] px-4 py-2.5 text-sm lg:max-w-xs"
+                    className={`w-full rounded-lg border border-[#A89B76] bg-[#FAF5E9] px-4 py-2.5 text-sm lg:max-w-xs ${controlFeedback}`}
                 />
             </div>
 
@@ -135,7 +184,10 @@ export default function ListingBrowser({
             </p>
 
             {resultCount > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div
+                    key={selectedCampusId}
+                    className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 motion-safe:animate-[campus-results-in_160ms_ease-out_both]"
+                >
                     {visibleListings.map((item) => (
                         <ListingCard
                             key={item.id}
@@ -153,7 +205,7 @@ export default function ListingBrowser({
                     <p>No items match your filters.</p>
                     <button
                         type="button"
-                        className="mt-2 text-sm font-semibold underline"
+                        className="mt-2 rounded-sm text-sm font-semibold underline underline-offset-4 hover:text-[#8C462B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#59623B] motion-safe:transition-colors motion-safe:duration-150"
                         onClick={() => {
                             setCampusId("")
                             setQuery("")
