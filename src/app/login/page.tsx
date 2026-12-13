@@ -48,7 +48,7 @@ export default function LoginPage() {
     }
 
     return (
-        <main className="grid min-h-dvh place-items-center px-4 py-8 sm:py-12">
+        <main className="grid min-h-dvh place-items-center px-4 py-8 sm:py-12 bg-[#E8C78D]">
             <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-[#A89B76] shadow-md shadow-[#4B4028]/10 md:min-h-[34rem] md:grid-cols-[2fr_3fr]">
                 <div className="flex min-w-0 flex-col justify-center bg-[#353B26] px-6 py-10 text-[#FFF3DD] sm:px-10">
                     <header className="mb-5">

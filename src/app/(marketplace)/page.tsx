@@ -64,6 +64,45 @@ async function PublishedListings() {
     )
 }
 
+function BrowseSkeleton() {
+    return (
+        <div role="status">
+            <span className="sr-only">Loading listings…</span>
+
+            <div aria-hidden="true" className="space-y-5">
+                <div className="h-10 w-48 rounded-lg bg-[#D8DEC8] motion-safe:animate-pulse" />
+
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D2C5A5] p-3 motion-safe:animate-pulse">
+                    <div className="h-9 w-28 rounded-full bg-[#D8DEC8]" />
+                    <div className="h-10 w-full rounded-lg bg-[#D8DEC8] sm:w-64" />
+                </div>
+
+                <div className="h-4 w-12 rounded bg-[#D8DEC8] motion-safe:animate-pulse" />
+
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {[1, 2, 3].map((card) => (
+                        <div
+                            key={card}
+                            className="overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] shadow-sm"
+                        >
+                            <div className="motion-safe:animate-pulse">
+                                <div className="aspect-[16/10] bg-[#D8DEC8]" />
+
+                                <div className="space-y-2 p-4">
+                                    <div className="h-6 w-20 rounded-full bg-[#F7E5BC]" />
+                                    <div className="h-5 w-2/3 rounded-md bg-[#E4E7D7]" />
+                                    <div className="h-4 w-1/2 rounded-md bg-[#E4E7D7]" />
+                                    <div className="h-3 w-28 rounded-md bg-[#E4E7D7]" />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    )
+}
+
 export default function HomePage() {
     return (
         <main className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
@@ -74,7 +113,7 @@ export default function HomePage() {
                 Browse items
             </h1>
 
-            <Suspense fallback={<p role="status">Loading listings…</p>}>
+            <Suspense fallback={<BrowseSkeleton />}>
                 <PublishedListings />
             </Suspense>
         </main>

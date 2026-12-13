@@ -1,55 +1,162 @@
-const tradeGroups = [
-    {
-        title: "Incoming requests",
-        headerStyle: "border-[#E8BC54] bg-[#FFDA74] text-[#49320C]",
-        trades: [
-            {
-                id: "lamp",
-                item: "Adjustable LED desk lamp",
-                trader: "Mark",
-                coins: 2,
-                status: "Requested",
-                nextStep: "Review Mark’s request",
-            },
-            {
-                id: "lab-coat",
-                item: "White lab coat · Size M",
-                trader: "Riya",
-                coins: 1,
-                status: "Awaiting confirmation",
-                nextStep: "Waiting for Riya to confirm receipt",
-            },
-        ],
-    },
-    {
-        title: "Outgoing requests",
-        headerStyle: "border-[#A8C8F5] bg-[#CDE2FF] text-[#183A68]",
-        trades: [
-            {
-                id: "calculator",
-                item: "Casio fx-991ES Plus calculator",
-                trader: "Meera",
-                coins: 1,
-                status: "Accepted",
-                nextStep: "Arrange pickup with Meera",
-            },
-            {
-                id: "drawing-kit",
-                item: "Engineering drawing kit",
-                trader: "Kabir",
-                coins: 2,
-                status: "Completed",
-                nextStep: "Receipt confirmed",
-            },
-        ],
-    },
-] as const
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { connection } from "next/server"
+import { Suspense } from "react"
 
-const statusStyles = {
-    Requested: "bg-[#FFE6A1] text-[#674600]",
-    Accepted: "bg-[#CDE2FF] text-[#183A68]",
-    "Awaiting confirmation": "bg-[#E8D7FF] text-[#54258C]",
-    Completed: "bg-[#C8F0C6] text-[#205824]",
+import { createClient } from "@/lib/supabase/server"
+
+const statuses = {
+    requested: ["Requested", "bg-[#FFE6A1] text-[#674600]"],
+    accepted: ["Accepted", "bg-[#CDE2FF] text-[#183A68]"],
+    awaiting_confirmation: ["Awaiting confirmation", "bg-[#E8D7FF] text-[#54258C]"],
+    completed: ["Completed", "bg-[#C8F0C6] text-[#205824]"],
+    declined: ["Declined", "bg-[#F3DDD0] text-[#723F2E]"],
+    cancelled: ["Cancelled", "bg-[#EEE8DB] text-[#5C5447]"],
+} as const
+
+type Trade = {
+    id: string
+    owner_id: string
+    item_title: string
+    coins: number
+    status: keyof typeof statuses
+}
+
+type TradeGroup = {
+    title: string
+    tone: string
+    emptyMessage: string
+    trades: Trade[]
+}
+
+function TradesSkeleton() {
+    return (
+        <div role="status">
+            <span className="sr-only">Loading your trades…</span>
+
+            <div aria-hidden="true" className="grid gap-6 xl:grid-cols-2">
+                {["bg-[#FFDA74]", "bg-[#CDE2FF]"].map((tone) => (
+                    <div
+                        key={tone}
+                        className="overflow-hidden rounded-2xl border border-[#D2C5A5] bg-[#FFFCF6] motion-safe:animate-pulse"
+                    >
+                        <div className={`h-14 ${tone}`} />
+                        <div className="space-y-3 p-5">
+                            <div className="h-5 w-2/3 rounded bg-[#D8DEC8]" />
+                            <div className="h-4 w-1/3 rounded bg-[#E4E7D7]" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
+function TradePanel({ group, userId }: { group: TradeGroup; userId: string }) {
+    return (
+        <section className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm ${group.tone}`}>
+            <h2 className="border-b border-current/15 px-5 py-4 font-semibold">
+                {group.title}
+            </h2>
+
+            {group.trades.length === 0 ? (
+                <p className="bg-[#FFFCF6] px-5 py-6 text-sm text-[#50563F]">
+                    {group.emptyMessage}
+                </p>
+            ) : (
+                <ul className="divide-y divide-[#E4D9BC] bg-[#FFFCF6]">
+                    {group.trades.map((trade) => {
+                        const incoming = trade.owner_id === userId
+                        const [label, badgeStyle] = statuses[trade.status]
+                        const coinLabel = `${trade.coins} ${trade.coins === 1 ? "coin" : "coins"}`
+
+                        return (
+                            <li key={trade.id} className="space-y-2 px-5 py-4">
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <h3 className="font-semibold text-[#353B26]">
+                                        {trade.item_title}
+                                    </h3>
+                                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${badgeStyle}`}>
+                                        {label}
+                                    </span>
+                                </div>
+                                <p className="text-sm text-[#50563F]">
+                                    {trade.status === "completed"
+                                        ? `${coinLabel} ${incoming ? "received" : "spent"}`
+                                        : `${incoming ? "Offer received" : "Your offer"} · ${coinLabel}`}
+                                </p>
+                            </li>
+                        )
+                    })}
+                </ul>
+            )}
+        </section>
+    )
+}
+
+async function UserTrades() {
+    await connection()
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) redirect("/login")
+
+    const { data, error } = await supabase
+        .from("trades")
+        .select("id, owner_id, item_title, coins, status")
+        .order("created_at", { ascending: false })
+
+    if (error) {
+        return <p role="alert">Couldn’t load your trades. Try refreshing.</p>
+    }
+
+    const trades = (data ?? []) as Trade[]
+    const open = trades.filter(({ status }) =>
+        status === "requested" || status === "accepted" || status === "awaiting_confirmation"
+    )
+    const history = trades.filter(({ status }) =>
+        status === "completed" || status === "declined" || status === "cancelled"
+    )
+
+    const incoming = {
+        title: "Incoming requests",
+        tone: "border-[#E8BC54] bg-[#FFDA74] text-[#49320C]",
+        emptyMessage: "You have no open requests for your items.",
+        trades: open.filter(({ owner_id }) => owner_id === user.id),
+    }
+
+    const outgoing = {
+        title: "Outgoing requests",
+        tone: "border-[#A8C8F5] bg-[#CDE2FF] text-[#183A68]",
+        emptyMessage: "You have no open requests for other items.",
+        trades: open.filter(({ owner_id }) => owner_id !== user.id),
+    }
+
+    return (
+        <div className="space-y-6">
+            <div className="grid items-start gap-6 xl:grid-cols-2">
+                <TradePanel group={incoming} userId={user.id} />
+                <TradePanel group={outgoing} userId={user.id} />
+            </div>
+
+            <TradePanel
+                userId={user.id}
+                group={{
+                    title: "Trade history",
+                    tone: "border-[#B9C3A1] bg-[#D8DEC8] text-[#353B26]",
+                    emptyMessage: "Finished trades will appear here.",
+                    trades: history,
+                }}
+            />
+
+            {trades.length === 0 && (
+                <Link href="/" className="inline-block text-sm font-semibold underline underline-offset-4">
+                    Browse items
+                </Link>
+            )}
+        </div>
+    )
 }
 
 export default function MyTradesPage() {
@@ -59,58 +166,9 @@ export default function MyTradesPage() {
                 My Trades
             </h1>
 
-            <div className="grid gap-6 xl:grid-cols-2">
-                {tradeGroups.map((group) => {
-                    const incoming = group.title === "Incoming requests"
-
-                    return (
-                        <section
-                            key={group.title}
-                            className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm ${incoming
-                                    ? "border-[#E8BC54] bg-[#FFF1CA]"
-                                    : "border-[#A8C8F5] bg-[#E6F0FF]"
-                                }`}
-                        >
-                            <h2 className={`border-b px-5 py-4 font-bold ${group.headerStyle}`}>
-                                {group.title}
-                            </h2>
-
-                            <ul className="space-y-3 p-3 sm:p-4">
-                                {group.trades.map((trade) => (
-                                    <li
-                                        key={trade.id}
-                                        className="rounded-xl border border-[#E4D9BC] bg-white p-4"
-                                    >
-                                        <div className="flex flex-wrap items-start justify-between gap-2">
-                                            <h3 className="font-semibold leading-snug">
-                                                {trade.item}
-                                            </h3>
-                                            <span
-                                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[trade.status]}`}
-                                            >
-                                                {trade.status}
-                                            </span>
-                                        </div>
-
-                                        <p className="mt-2 text-sm text-[#50563F]">
-                                            {incoming
-                                                ? `${trade.trader} offered you`
-                                                : `You offered ${trade.trader}`}{" "}
-                                            <span className="font-semibold text-[#353B26]">
-                                                {trade.coins} {trade.coins === 1 ? "coin" : "coins"}
-                                            </span>
-                                        </p>
-
-                                        <p className="mt-4 border-t border-[#E4D9BC] pt-3 text-sm font-medium text-[#353B26]">
-                                            {trade.nextStep}
-                                        </p>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )
-                })}
-            </div>
+            <Suspense fallback={<TradesSkeleton />}>
+                <UserTrades />
+            </Suspense>
         </main>
     )
 }

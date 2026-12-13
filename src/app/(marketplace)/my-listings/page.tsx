@@ -1,47 +1,147 @@
-const myListings = [
-    { id: "lab-coat", title: "White lab coat · Size M", status: "Published" },
-    { id: "desk-lamp", title: "Adjustable LED desk lamp", status: "Reserved" },
-    { id: "notebook", title: "Spare ruled notebook", status: "Draft" },
-] as const
+import { Plus } from "lucide-react"
+import { cn } from "@/lib/utils"
+import Image from "next/image"
+import Link from "next/link"
+import { redirect } from "next/navigation"
+import { connection } from "next/server"
+import { Suspense } from "react"
 
-const statusStyles = {
-    Published: "bg-[#E4E9D7] text-[#353B26]",
-    Reserved: "bg-[#F7E5BC] text-[#59401E]",
-    Draft: "bg-[#EEE8DB] text-[#5C5447]",
+import { buttonVariants } from "@/components/ui/button"
+import { createClient } from "@/lib/supabase/server"
+
+const statusStyles: Record<string, string> = {
+    published: "bg-[#C8F0C6] text-[#205824]",
+    reserved: "bg-[#FFE6A1] text-[#674600]",
+    draft: "bg-[#EEE8DB] text-[#5C5447]",
+    claimed: "bg-[#E8D7FF] text-[#54258C]",
+}
+
+async function OwnedListings() {
+    await connection()
+
+    const supabase = await createClient()
+    const {
+        data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) redirect("/login")
+
+    const { data: listings, error } = await supabase
+        .from("listings")
+        .select("id, title, category, condition, status")
+        .eq("owner_id", user.id)
+        .order("created_at", { ascending: false })
+
+    if (error) {
+        return (
+            <p role="alert" className="text-sm text-[#8C462B]">
+                Couldn’t load your listings. Try refreshing.
+            </p>
+        )
+    }
+
+    if (!listings?.length) {
+        return (
+            <div className="rounded-xl border border-[#B9AF8C] bg-[#FFFCF6] p-6">
+                <h2 className="font-semibold">You haven’t listed anything yet.</h2>
+                <p className="mt-1 text-sm text-[#50563F]">
+                    Have something spare? List it for someone on your campus.
+                </p>
+            </div>
+        )
+    }
+
+    return (
+        <ul className="divide-y divide-[#E4D9BC] overflow-hidden rounded-xl border border-[#B9AF8C] bg-[#FFFCF6]">
+            {listings.map((item) => (
+                <li
+                    key={item.id}
+                    className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:px-6"
+                >
+                    <div className="relative size-14 overflow-hidden rounded-lg bg-[#EDE6D2]">
+                        <Image
+                            src="/listing-placeholder.png"
+                            alt=""
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                        />
+                    </div>
+
+                    <div className="min-w-0">
+                        <h2 className="break-words font-semibold">{item.title}</h2>
+                        <p className="mt-1 text-sm text-[#50563F]">
+                            {item.category} · {item.condition}
+                        </p>
+                    </div>
+
+                    <span
+                        className={`col-start-2 justify-self-start rounded-full px-3 py-1 text-xs font-semibold capitalize sm:col-start-3 sm:row-start-1 ${statusStyles[item.status] ?? "bg-[#EEE8DB] text-[#5C5447]"
+                            }`}
+                    >
+                        {item.status}
+                    </span>
+                </li>
+            ))}
+        </ul>
+    )
+}
+
+function MyListingsSkeleton() {
+    return (
+        <div role="status">
+            <span className="sr-only">Loading your listings…</span>
+
+            <ul
+                aria-hidden="true"
+                className="divide-y divide-[#E4D9BC] overflow-hidden rounded-xl border border-[#B9AF8C] bg-[#FFFCF6] motion-safe:animate-pulse"
+            >
+                {[1, 2, 3].map((row) => (
+                    <li
+                        key={row}
+                        className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:px-6"
+                    >
+                        <div className="size-14 rounded-lg bg-[#D8DEC8]" />
+
+                        <div className="space-y-2">
+                            <div className="h-4 w-2/3 max-w-52 rounded bg-[#D8DEC8]" />
+                            <div className="h-3 w-1/2 max-w-32 rounded bg-[#E4E7D7]" />
+                        </div>
+
+                        <div className="col-start-2 h-6 w-20 rounded-full bg-[#F7E5BC] sm:col-start-3 sm:row-start-1" />
+                    </li>
+                ))}
+            </ul>
+        </div>
+    )
 }
 
 export default function MyListingsPage() {
     return (
         <main className="mx-auto max-w-6xl px-5 py-6 sm:px-8">
-            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
-                <h1 id="my-listings-title" className="font-serif text-4xl tracking-tight sm:text-5xl">
-                    My Listings
-                </h1>
-                <p className="text-sm text-[#50563F]">
-                    {myListings.length} listings
-                </p>
-            </div>
+            <h1 className="mb-6 font-serif text-4xl tracking-tight sm:text-5xl">
+                My Listings
+            </h1>
 
-            <ul
-                aria-labelledby="my-listings-title"
-                className="divide-y divide-[#E4D9BC] overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6]"
-            >
-                {myListings.map((item) => (
-                    <li
-                        key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 sm:px-6 sm:py-5"
-                    >
-                        <h2 className="min-w-0 font-semibold leading-snug">
-                            {item.title}
-                        </h2>
-                        <span
-                            className={`inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-medium ${statusStyles[item.status]}`}
-                        >
-                            {item.status}
-                        </span>
-                    </li>
-                ))}
-            </ul>
+            <Suspense fallback={<MyListingsSkeleton />}>
+                <OwnedListings />
+            </Suspense>
+
+            <div className="mt-8 flex justify-center">
+                <Link
+                    href="/listings/new"
+                    className={cn(
+                        buttonVariants(),
+                        "h-11 gap-2  bg-[#353B26] px-5 text-[#FFF3DD]",
+                        "hover:bg-[#F0BE6F] hover:text-[#353B26]",
+                        "focus-visible:ring-2 focus-visible:ring-[#59623B] focus-visible:ring-offset-2",
+                        "motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out"
+                    )}
+                >
+                    <Plus aria-hidden="true" className="size-4" />
+                    List an item
+                </Link>
+            </div>
         </main>
     )
 }

@@ -1,5 +1,7 @@
 "use client"
 
+import { cn } from "@/lib/utils"
+import { LogIn, LogOut, Plus } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -13,6 +15,12 @@ const navigation = [
     { href: "/my-listings", label: "My Listings" },
     { href: "/trades", label: "My Trades" },
 ]
+
+const accountButtonClass =
+    "h-11 gap-2 rounded-full border-[#78835B] bg-[#FFFCF6] px-4 text-[#353B26] " +
+    "hover:border-[#59623B] hover:bg-[#E5EAD8] hover:text-[#353B26] " +
+    "focus-visible:ring-2 focus-visible:ring-[#59623B] focus-visible:ring-offset-2 " +
+    "motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out"
 
 export default function MarketplaceShell({
     children,
@@ -50,43 +58,81 @@ export default function MarketplaceShell({
             </aside>
 
             <div className="min-w-0">
-                <header className="border-b border-[#E4D9BC] px-5 py-4 sm:px-8">
-                    <div className="flex flex-wrap items-center justify-end gap-4">
-                        <div className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-[#D9BD83] bg-[#F7E5BC] px-3">
-                            <Image
-                                src="/coin-image.png"
-                                alt=""
-                                width={24}
-                                height={24}
-                                className="object-contain motion-safe:animate-[coin-bob_3s_ease-in-out_infinite]"
-                            />
-                            <span className="text-sm font-semibold tabular-nums">
-                                {coinBalance}<span className="sr-only"> coins</span>
-                            </span>
-                        </div>
+                <header className="border-b border-[#E4D9BC]">
+                    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
+                        {displayName && (
+                            <div className="flex min-w-0 items-center gap-2.5">
+                                <span
+                                    aria-hidden="true"
+                                    className="grid size-9 shrink-0 place-items-center rounded-full bg-[#353B26] text-sm font-semibold text-[#FFF3DD]"
+                                >
+                                    {displayName.trim().charAt(0).toUpperCase()}
+                                </span>
 
-                        {displayName ? (
-                            <form action={signOut} className="flex items-center gap-3">
-                                <span className="text-sm font-medium">{displayName}</span>
-                                <Button type="submit" variant="outline">
-                                    Sign out
-                                </Button>
-                            </form>
-                        ) : (
-                            <Link href="/login" className={buttonVariants({ variant: "outline" })}>
-                                Sign in
-                            </Link>
+                                <p className="max-w-48 truncate text-sm font-semibold text-[#353B26]">
+                                    {displayName === "Your account" ? (
+                                        "Your account"
+                                    ) : (
+                                        <>
+                                            Hi,{" "}
+                                            <strong className="font-semibold text-[#353B26]">
+                                                {displayName}
+                                            </strong>
+                                            !
+                                        </>
+                                    )}
+                                </p>
+                            </div>
                         )}
 
-                        <Link
-                            href="/listings/new"
-                            className={buttonVariants({
-                                variant: "default",
-                                className: "bg-[#F0BE6F] text-[#302516] hover:bg-[#FFD593]",
-                            })}
-                        >
-                            List an item
-                        </Link>
+                        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+                            {coinBalance !== null && (
+                                <div className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-[#D9BD83] bg-[#F7E5BC] px-3">
+                                    <Image
+                                        src="/coin-image.png"
+                                        alt=""
+                                        width={24}
+                                        height={24}
+                                        className="object-contain motion-safe:animate-[coin-bob_3s_ease-in-out_infinite]"
+                                    />
+                                    <span className="text-sm font-semibold tabular-nums">
+                                        {coinBalance}
+                                        <span className="sr-only"> coins</span>
+                                    </span>
+                                </div>
+                            )}
+
+                            {displayName ? (
+                                <form action={signOut}>
+                                    <Button type="submit" variant="outline" className={accountButtonClass}>
+                                        <LogOut aria-hidden="true" className="size-4" />
+                                        Sign out
+                                    </Button>
+                                </form>
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    className={cn(buttonVariants({ variant: "outline" }), accountButtonClass)}
+                                >
+                                    <LogIn aria-hidden="true" className="size-4" />
+                                    Sign in
+                                </Link>
+                            )}
+
+                            <Link
+                                href="/listings/new"
+                                className={cn(
+                                    buttonVariants(),
+                                    "h-11 gap-2 rounded-full bg-[#353B26] px-5 text-[#FFF3DD]",
+                                    "hover:bg-[#F0BE6F] hover:text-[#353B26]",
+                                    "focus-visible:ring-2 focus-visible:ring-[#59623B] focus-visible:ring-offset-2",
+                                    "motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out"
+                                )}
+                            >
+                                <Plus aria-hidden="true" className="size-4" />
+                                List an item
+                            </Link>
+                        </div>
                     </div>
                 </header>
 
