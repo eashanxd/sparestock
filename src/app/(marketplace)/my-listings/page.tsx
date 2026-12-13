@@ -31,6 +31,7 @@ async function OwnedListings() {
         .select("id, title, category, condition, status")
         .eq("owner_id", user.id)
         .order("created_at", { ascending: false })
+        .select("id, title, category, condition, status, photo_path")
 
     if (error) {
         return (
@@ -60,9 +61,16 @@ async function OwnedListings() {
                 >
                     <div className="relative size-14 overflow-hidden rounded-lg bg-[#EDE6D2]">
                         <Image
-                            src="/listing-placeholder.png"
+                            src={
+                                item.photo_path
+                                    ? supabase.storage
+                                        .from("listing-photos")
+                                        .getPublicUrl(item.photo_path).data.publicUrl
+                                    : "/listing-placeholder.png"
+                            }
                             alt=""
                             fill
+                            unoptimized={Boolean(item.photo_path)}
                             sizes="56px"
                             className="object-cover"
                         />

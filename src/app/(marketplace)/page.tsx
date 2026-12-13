@@ -35,6 +35,7 @@ async function PublishedListings() {
         .select("id, title, category, condition, community_id")
         .eq("status", "published")
         .order("created_at", { ascending: false })
+        .select("id, title, category, condition, community_id, photo_path")
 
     let communitiesQuery = supabase
         .from("communities")
@@ -55,9 +56,17 @@ async function PublishedListings() {
         return <p role="alert">Couldn’t load listings. Try refreshing.</p>
     }
 
+    const photoBucket = supabase.storage.from("listing-photos")
+    const listings = (listingsResult.data ?? []).map(({ photo_path, ...item }) => ({
+        ...item,
+        photo: photo_path
+            ? photoBucket.getPublicUrl(photo_path).data.publicUrl
+            : undefined,
+    }))
+
     return (
         <ListingBrowser
-            listings={listingsResult.data ?? []}
+            listings={listings}
             communities={communitiesResult.data ?? []}
             memberCampusId={memberCampusId}
         />

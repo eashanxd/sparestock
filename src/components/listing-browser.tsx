@@ -44,6 +44,7 @@ function ListingCard({
         <article className="group overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] shadow-sm hover:border-[#B9AA7D] hover:shadow-md motion-safe:transition-[translate,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-1">
             <div className="relative aspect-[16/10] overflow-hidden bg-[#EDE6D2]">
                 <Image
+                    unoptimized={Boolean(item.photo)}
                     src={item.photo || "/listing-placeholder.png"}
                     alt={item.photo ? item.title : ""}
                     fill
