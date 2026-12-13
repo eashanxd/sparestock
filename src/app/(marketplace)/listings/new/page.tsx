@@ -13,7 +13,26 @@ async function ProtectedListingForm() {
 
     if (!user) redirect("/login")
 
-    return <ListingForm />
+    const { data: membership } = await supabase
+        .from("community_memberships")
+        .select("community_id")
+        .eq("user_id", user.id)
+        .maybeSingle()
+
+    const { data: listings } = membership
+        ? await supabase
+            .from("listings")
+            .select("category")
+            .eq("community_id", membership.community_id)
+            .eq("status", "published")
+            .order("category")
+        : { data: [] }
+
+    const categories = [...new Set(
+        (listings ?? []).map(({ category }) => category.trim()).filter(Boolean)
+    )]
+
+    return <ListingForm categories={categories} />
 }
 
 export default function NewListingPage() {

@@ -8,6 +8,7 @@ import { Suspense } from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
+import DeleteListingButton from "./delete-listing-button"
 
 const statusStyles: Record<string, string> = {
     published: "bg-[#C8F0C6] text-[#205824]",
@@ -83,12 +84,18 @@ async function OwnedListings() {
                         </p>
                     </div>
 
-                    <span
-                        className={`col-start-2 justify-self-start rounded-full px-3 py-1 text-xs font-semibold capitalize sm:col-start-3 sm:row-start-1 ${statusStyles[item.status] ?? "bg-[#EEE8DB] text-[#5C5447]"
-                            }`}
-                    >
-                        {item.status}
-                    </span>
+                    <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3 sm:row-start-1 sm:justify-self-end">
+                        <span
+                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyles[item.status] ?? "bg-[#EEE8DB] text-[#5C5447]"
+                                }`}
+                        >
+                            {item.status}
+                        </span>
+
+                        {item.status === "published" && (
+                            <DeleteListingButton id={item.id} title={item.title} />
+                        )}
+                    </div>
                 </li>
             ))}
         </ul>

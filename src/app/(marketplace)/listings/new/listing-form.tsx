@@ -15,7 +15,7 @@ const fieldClass =
     "focus-visible:ring-2 focus-visible:ring-[#59623B]/40 " +
     "motion-safe:transition-colors motion-safe:duration-150"
 
-export default function ListingForm() {
+export default function ListingForm({ categories }: { categories: string[] }) {
     const [error, action, pending] = useActionState(publishListing, "")
 
     const photoInput = useRef<HTMLInputElement>(null)
@@ -26,6 +26,13 @@ export default function ListingForm() {
         if (!preview) return
         return () => URL.revokeObjectURL(preview)
     }, [preview])
+
+    const [category, setCategory] = useState("")
+    const categorySearch = category.trim().toLowerCase()
+
+    const matchingCategories = categories
+        .filter((name) => name.toLowerCase().includes(categorySearch))
+        .slice(0, 6)
 
     return (
         <form
@@ -132,16 +139,35 @@ export default function ListingForm() {
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2">
                         <Label htmlFor="category">Category</Label>
+
                         <Input
                             id="category"
                             name="category"
-                            placeholder="e.g. Campus essentials"
+                            value={category}
+                            onChange={(event) => setCategory(event.target.value)}
+                            placeholder="Choose or type a category"
                             maxLength={60}
                             required
                             className={`h-11 ${fieldClass}`}
                         />
+
+                        {matchingCategories.length > 0 && (
+                            <div role="group" aria-label="Suggested categories" className="flex flex-wrap gap-2 pt-1">
+                                {matchingCategories.map((name) => (
+                                    <button
+                                        key={name}
+                                        type="button"
+                                        aria-pressed={category === name}
+                                        onClick={() => setCategory(name)}
+                                        className="rounded-full border border-[#A89B76] bg-[#FAF5E9] px-3 py-1.5 text-xs font-semibold text-[#353B26] hover:border-[#B68A42] hover:bg-[#F7E5BC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#59623B] aria-pressed:border-[#353B26] aria-pressed:bg-[#353B26] aria-pressed:text-[#FFF3DD] motion-safe:transition-colors motion-safe:duration-150"
+                                    >
+                                        {name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     <div className="space-y-2">
