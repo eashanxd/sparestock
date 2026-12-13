@@ -69,7 +69,7 @@ export default function ListingForm({ categories }: { categories: string[] }) {
                             accept="image/jpeg,image/png,image/webp"
                             aria-describedby="photo-help"
                             aria-invalid={Boolean(photoError)}
-                            className="min-w-0 flex-1 border-0 bg-transparent shadow-none"
+                            className="min-w-0 flex-1 border-0 bg-transparent shadow-none cursor-pointer"
                             onChange={(event) => {
                                 const input = event.currentTarget
                                 const file = input.files?.[0]
