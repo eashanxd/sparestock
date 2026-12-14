@@ -10,6 +10,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { createClient } from "@/lib/supabase/server"
 import DeleteListingButton from "./delete-listing-button"
 
+import ClearCompletedListingsButton from "./clear-completed-listings-button"
+
 const statusStyles: Record<string, string> = {
     published: "bg-[#C8F0C6] text-[#205824]",
     reserved: "bg-[#FFE6A1] text-[#674600]",
@@ -31,6 +33,7 @@ async function OwnedListings() {
         .from("listings")
         .select("id, title, category, condition, status")
         .eq("owner_id", user.id)
+        .eq("completed_hidden", false)
         .order("created_at", { ascending: false })
         .select("id, title, category, condition, status, photo_path")
 
@@ -54,51 +57,58 @@ async function OwnedListings() {
     }
 
     return (
-        <ul className="divide-y divide-[#E4D9BC] overflow-hidden rounded-xl border border-[#B9AF8C] bg-[#FFFCF6]">
-            {listings.map((item) => (
-                <li
-                    key={item.id}
-                    className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:px-6"
-                >
-                    <div className="relative size-14 overflow-hidden rounded-lg bg-[#EDE6D2]">
-                        <Image
-                            src={
-                                item.photo_path
-                                    ? supabase.storage
-                                        .from("listing-photos")
-                                        .getPublicUrl(item.photo_path).data.publicUrl
-                                    : "/listing-placeholder.png"
-                            }
-                            alt=""
-                            fill
-                            unoptimized={Boolean(item.photo_path)}
-                            sizes="56px"
-                            className="object-cover"
-                        />
-                    </div>
+        <div className="space-y-3">
+            {listings.some((item) => item.status === "claimed") && (
+                <div className="flex justify-end">
+                    <ClearCompletedListingsButton />
+                </div>
+            )}
+            <ul className="divide-y divide-[#E4D9BC] overflow-hidden rounded-xl border border-[#B9AF8C] bg-[#FFFCF6]">
+                {listings.map((item) => (
+                    <li
+                        key={item.id}
+                        className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 p-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:px-6"
+                    >
+                        <div className="relative size-14 overflow-hidden rounded-lg bg-[#EDE6D2]">
+                            <Image
+                                src={
+                                    item.photo_path
+                                        ? supabase.storage
+                                            .from("listing-photos")
+                                            .getPublicUrl(item.photo_path).data.publicUrl
+                                        : "/listing-placeholder.png"
+                                }
+                                alt=""
+                                fill
+                                unoptimized={Boolean(item.photo_path)}
+                                sizes="56px"
+                                className="object-cover"
+                            />
+                        </div>
 
-                    <div className="min-w-0">
-                        <h2 className="break-words font-semibold">{item.title}</h2>
-                        <p className="mt-1 text-sm text-[#50563F]">
-                            {item.category} · {item.condition}
-                        </p>
-                    </div>
+                        <div className="min-w-0">
+                            <h2 className="break-words font-semibold">{item.title}</h2>
+                            <p className="mt-1 text-sm text-[#50563F]">
+                                {item.category} · {item.condition}
+                            </p>
+                        </div>
 
-                    <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3 sm:row-start-1 sm:justify-self-end">
-                        <span
-                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyles[item.status] ?? "bg-[#EEE8DB] text-[#5C5447]"
-                                }`}
-                        >
-                            {item.status}
-                        </span>
+                        <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3 sm:row-start-1 sm:justify-self-end">
+                            <span
+                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyles[item.status] ?? "bg-[#EEE8DB] text-[#5C5447]"
+                                    }`}
+                            >
+                                {item.status}
+                            </span>
 
-                        {item.status === "published" && (
-                            <DeleteListingButton id={item.id} title={item.title} />
-                        )}
-                    </div>
-                </li>
-            ))}
-        </ul>
+                            {item.status === "published" && (
+                                <DeleteListingButton id={item.id} title={item.title} />
+                            )}
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </div>
     )
 }
 

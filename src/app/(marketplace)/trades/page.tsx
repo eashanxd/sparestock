@@ -101,6 +101,13 @@ function TradePanel({
                                     {trade.coins_held && " held"}
                                 </p>
 
+                                <Link
+                                    href={`/trades/${trade.id}`}
+                                    className="inline-block rounded-full border border-[#B9AF8C] px-3 py-1.5 text-sm font-semibold text-[#353B26] hover:bg-[#F7E5BC] motion-safe:transition-colors"
+                                >
+                                    Open chat
+                                </Link>
+
                                 {trade.status === "requested" && trade.coins_held && (
                                     <TradeActions
                                         tradeId={trade.id}

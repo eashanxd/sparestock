@@ -34,3 +34,15 @@ export async function deleteListing(_previous: string, formData: FormData) {
     revalidatePath("/my-listings")
     return ""
 }
+
+export async function clearCompletedListings(): Promise<string> {
+    const supabase = await createClient()
+    const { error } = await supabase.rpc("clear_completed_listings")
+
+    if (error) {
+        return "Couldn’t clear completed listings. Please try again."
+    }
+
+    revalidatePath("/my-listings")
+    return ""
+}
