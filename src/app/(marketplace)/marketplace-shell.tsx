@@ -9,6 +9,7 @@ import type { ReactNode } from "react"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { signOut } from "./actions"
+import NotificationBell from "./notification-bell"
 
 const navigation = [
     { href: "/", label: "Browse" },
@@ -26,10 +27,12 @@ export default function MarketplaceShell({
     children,
     displayName,
     coinBalance,
+    userId,
 }: {
     children: ReactNode
     displayName: string | null
     coinBalance: number | null
+    userId: string | null
 }) {
     const pathname = usePathname()
 
@@ -101,6 +104,8 @@ export default function MarketplaceShell({
                                     </span>
                                 </div>
                             )}
+
+                            {userId && <NotificationBell key={userId} userId={userId} />}
 
                             {displayName ? (
                                 <form action={signOut}>

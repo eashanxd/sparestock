@@ -28,7 +28,11 @@ async function MarketplaceWithSession({ children }: { children: ReactNode }) {
     }
 
     return (
-        <MarketplaceShell displayName={displayName} coinBalance={coinBalance}>
+        <MarketplaceShell
+            displayName={displayName}
+            coinBalance={coinBalance}
+            userId={user?.id ?? null}
+        >
             {user && <CoinBalanceRealtime key={user.id} userId={user.id} />}
             {children}
         </MarketplaceShell>
