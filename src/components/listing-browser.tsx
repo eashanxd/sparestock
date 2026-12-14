@@ -3,6 +3,8 @@
 import Image from "next/image"
 import { useState } from "react"
 
+import Link from 'next/link'
+
 import { GraduationCap } from "lucide-react"
 import {
     Select,
@@ -41,36 +43,41 @@ function ListingCard({
     campusName?: string
 }) {
     return (
-        <article className="group overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] shadow-sm hover:border-[#B9AA7D] hover:shadow-md motion-safe:transition-[translate,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-1">
-            <div className="relative aspect-[16/10] overflow-hidden bg-[#EDE6D2]">
-                <Image
-                    unoptimized={Boolean(item.photo)}
-                    src={item.photo || "/listing-placeholder.png"}
-                    alt={item.photo ? item.title : ""}
-                    fill
-                    sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
-                />
-            </div>
+        <Link
+            href={`/listings/${item.id}`}
+            className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#59623B]"
+        >
+            <article className="group overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] shadow-sm hover:border-[#B9AA7D] hover:shadow-md motion-safe:transition-[translate,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-1">
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#EDE6D2]">
+                    <Image
+                        unoptimized={Boolean(item.photo)}
+                        src={item.photo || "/listing-placeholder.png"}
+                        alt={item.photo ? item.title : ""}
+                        fill
+                        sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
+                    />
+                </div>
 
-            <div className="space-y-2 p-4">
-                <p className="inline-flex rounded-full bg-[#F7E5BC] px-2.5 py-1 text-xs font-medium text-[#4F412A]">
-                    {item.category}
-                </p>
-                <h2 className="text-base font-semibold leading-snug">
-                    {item.title}
-                </h2>
-                <p className="text-sm text-[#50563F]">
-                    {item.condition}
-                    {item.owner && <> · Listed by {item.owner}</>}
-                </p>
-                {campusName && (
-                    <p className="text-xs font-medium text-[#50563F]">
-                        {campusName}
+                <div className="space-y-2 p-4">
+                    <p className="inline-flex rounded-full bg-[#F7E5BC] px-2.5 py-1 text-xs font-medium text-[#4F412A]">
+                        {item.category}
                     </p>
-                )}
-            </div>
-        </article>
+                    <h2 className="text-base font-semibold leading-snug">
+                        {item.title}
+                    </h2>
+                    <p className="text-sm text-[#50563F]">
+                        {item.condition}
+                        {item.owner && <> · Listed by {item.owner}</>}
+                    </p>
+                    {campusName && (
+                        <p className="text-xs font-medium text-[#50563F]">
+                            {campusName}
+                        </p>
+                    )}
+                </div>
+            </article>
+        </Link>
     )
 }
 

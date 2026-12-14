@@ -29,6 +29,12 @@ export async function publishListing(_previous: string, formData: FormData) {
         return "One of the fields exceeds its character limit."
     }
 
+    const coinPrice = formData.get("coinPrice")
+
+    if (coinPrice !== "1" && coinPrice !== "2") {
+        return "Choose a price of 1 or 2 coins."
+    }
+
     const { data: membership, error: membershipError } = await supabase
         .from("community_memberships")
         .select("community_id")

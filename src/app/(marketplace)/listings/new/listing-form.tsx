@@ -183,6 +183,18 @@ export default function ListingForm({ categories }: { categories: string[] }) {
                     </div>
                 </div>
 
+                <label className="block space-y-2">
+                    <span className="text-sm font-semibold">Coin price</span>
+                    <select
+                        name="coinPrice"
+                        defaultValue="1"
+                        className="h-11 w-full rounded-lg border border-[#A89B76] bg-[#FFFCF6] px-3 text-sm"
+                    >
+                        <option value="1">1 coin</option>
+                        <option value="2">2 coins</option>
+                    </select>
+                </label>
+
                 {error && (
                     <p role="alert" className="rounded-lg bg-[#F3DDD0] px-4 py-3 text-sm text-[#723F2E]">
                         {error}

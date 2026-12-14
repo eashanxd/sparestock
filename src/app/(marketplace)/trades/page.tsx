@@ -5,6 +5,11 @@ import { Suspense } from "react"
 
 import { createClient } from "@/lib/supabase/server"
 
+import TradeActions from "./trade-actions"
+
+import type { ReactNode } from "react"
+import ClearTradeHistoryButton from "./clear-trade-history-button"
+
 const statuses = {
     requested: ["Requested", "bg-[#FFE6A1] text-[#674600]"],
     accepted: ["Accepted", "bg-[#CDE2FF] text-[#183A68]"],
@@ -17,8 +22,10 @@ const statuses = {
 type Trade = {
     id: string
     owner_id: string
+    requester_id: string
     item_title: string
     coins: number
+    coins_held: boolean
     status: keyof typeof statuses
 }
 
@@ -52,12 +59,21 @@ function TradesSkeleton() {
     )
 }
 
-function TradePanel({ group, userId }: { group: TradeGroup; userId: string }) {
+function TradePanel({
+    group,
+    userId,
+    headerAction,
+}: {
+    group: TradeGroup
+    userId: string
+    headerAction?: ReactNode
+}) {
     return (
         <section className={`min-w-0 overflow-hidden rounded-2xl border shadow-sm ${group.tone}`}>
-            <h2 className="border-b border-current/15 px-5 py-4 font-semibold">
-                {group.title}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-current/15 px-5 py-4">
+                <h2 className="font-semibold">{group.title}</h2>
+                {headerAction}
+            </div>
 
             {group.trades.length === 0 ? (
                 <p className="bg-[#FFFCF6] px-5 py-6 text-sm text-[#50563F]">
@@ -81,10 +97,16 @@ function TradePanel({ group, userId }: { group: TradeGroup; userId: string }) {
                                     </span>
                                 </div>
                                 <p className="text-sm text-[#50563F]">
-                                    {trade.status === "completed"
-                                        ? `${coinLabel} ${incoming ? "received" : "spent"}`
-                                        : `${incoming ? "Offer received" : "Your offer"} · ${coinLabel}`}
+                                    {incoming ? "Incoming" : "Outgoing"} · {coinLabel}
+                                    {trade.coins_held && " held"}
                                 </p>
+
+                                {trade.status === "requested" && trade.coins_held && (
+                                    <TradeActions
+                                        tradeId={trade.id}
+                                        canConfirm={trade.requester_id === userId}
+                                    />
+                                )}
                             </li>
                         )
                     })}
@@ -102,21 +124,31 @@ async function UserTrades() {
 
     if (!user) redirect("/login")
 
-    const { data, error } = await supabase
-        .from("trades")
-        .select("id, owner_id, item_title, coins, status")
-        .order("created_at", { ascending: false })
+    const [tradesResult, hiddenResult] = await Promise.all([
+        supabase
+            .from("trades")
+            .select("id, owner_id, requester_id, item_title, coins, coins_held, status")
+            .order("created_at", { ascending: false }),
+        supabase
+            .from("hidden_trade_history")
+            .select("trade_id")
+            .eq("user_id", user.id),
+    ])
 
-    if (error) {
+    if (tradesResult.error || hiddenResult.error) {
         return <p role="alert">Couldn’t load your trades. Try refreshing.</p>
     }
 
-    const trades = (data ?? []) as Trade[]
+    const trades = (tradesResult.data ?? []) as Trade[]
+    const hiddenIds = new Set((hiddenResult.data ?? []).map(({ trade_id }) => trade_id))
+
     const open = trades.filter(({ status }) =>
         status === "requested" || status === "accepted" || status === "awaiting_confirmation"
     )
-    const history = trades.filter(({ status }) =>
-        status === "completed" || status === "declined" || status === "cancelled"
+
+    const history = trades.filter(({ id, status }) =>
+        !hiddenIds.has(id) &&
+        (status === "completed" || status === "declined" || status === "cancelled")
     )
 
     const incoming = {
@@ -142,10 +174,11 @@ async function UserTrades() {
 
             <TradePanel
                 userId={user.id}
+                headerAction={history.length > 0 ? <ClearTradeHistoryButton /> : undefined}
                 group={{
                     title: "Trade history",
                     tone: "border-[#B9C3A1] bg-[#D8DEC8] text-[#353B26]",
-                    emptyMessage: "Finished trades will appear here.",
+                    emptyMessage: "You have no visible trade history.",
                     trades: history,
                 }}
             />
