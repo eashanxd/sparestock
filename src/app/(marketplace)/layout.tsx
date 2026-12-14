@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import MarketplaceShell from "./marketplace-shell"
 
 import { Suspense, type ReactNode } from "react"
+import CoinBalanceRealtime from "./coin-balance-realtime"
 import { connection } from "next/server"
 
 async function MarketplaceWithSession({ children }: { children: ReactNode }) {
@@ -28,6 +29,7 @@ async function MarketplaceWithSession({ children }: { children: ReactNode }) {
 
     return (
         <MarketplaceShell displayName={displayName} coinBalance={coinBalance}>
+            {user && <CoinBalanceRealtime key={user.id} userId={user.id} />}
             {children}
         </MarketplaceShell>
     )

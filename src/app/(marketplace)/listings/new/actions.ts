@@ -85,6 +85,7 @@ export async function publishListing(_previous: string, formData: FormData) {
         description,
         category,
         condition,
+        coin_price: Number(coinPrice),
         photo_path: photoPath,
         status: "published",
     })

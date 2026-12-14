@@ -185,11 +185,7 @@ export default function ListingForm({ categories }: { categories: string[] }) {
 
                 <label className="block space-y-2">
                     <span className="text-sm font-semibold">Coin price</span>
-                    <select
-                        name="coinPrice"
-                        defaultValue="1"
-                        className="h-11 w-full rounded-lg border border-[#A89B76] bg-[#FFFCF6] px-3 text-sm"
-                    >
+                    <select id="coinPrice" name="coinPrice" defaultValue="1" required>
                         <option value="1">1 coin</option>
                         <option value="2">2 coins</option>
                     </select>

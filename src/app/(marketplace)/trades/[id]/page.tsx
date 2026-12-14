@@ -5,6 +5,7 @@ import { Suspense } from "react"
 
 import { createClient } from "@/lib/supabase/server"
 import MessageForm from "./message-form"
+import TradeChatRealtime from "./trade-chat-realtime"
 
 type ChatPageProps = {
     params: Promise<{ id: string }>
@@ -46,6 +47,7 @@ async function TradeChat({ params }: ChatPageProps) {
 
     return (
         <section className="overflow-hidden rounded-2xl border border-[#D2C5A5] bg-[#FFFCF6]">
+            <TradeChatRealtime key={id} tradeId={id} />
             <header className="border-b border-[#E4D9BC] px-5 py-4">
                 <h1 className="font-serif text-3xl text-[#353B26]">{trade.item_title}</h1>
                 <p className="mt-1 text-sm text-[#50563F]">Trade chat</p>
