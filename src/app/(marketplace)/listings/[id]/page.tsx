@@ -14,13 +14,13 @@ type ListingPageProps = {
 }
 
 const cardClassName =
-    "grid overflow-hidden rounded-3xl border border-[#D8CBA9] bg-[#FFFCF6] shadow-sm md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+    "grid overflow-hidden rounded-3xl border border-[#D8CBA9] bg-[#FFFCF6] shadow-xl shadow-[#353B26]/10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
 
 const photoClassName =
-    "relative aspect-[4/3] overflow-hidden bg-[#EDE6D2] md:aspect-auto md:min-h-80"
+    "relative aspect-[4/3] overflow-hidden border-b border-[#D8CBA9] bg-[#EDE6D2] md:aspect-auto md:min-h-96 md:border-r md:border-b-0"
 
 const detailsClassName =
-    "min-w-0 bg-[#FFFAEF] p-6 sm:p-8 lg:p-10 md:flex md:flex-col md:justify-center"
+    "min-w-0 bg-linear-to-br from-[#FFFDF7] via-[#FFFAEF] to-[#F4EAD3] p-6 sm:p-8 lg:p-10"
 
 function ListingDetailsSkeleton() {
     return (
@@ -86,8 +86,8 @@ async function ListingDetails({ params }: ListingPageProps) {
         : "/listing-placeholder.png"
 
     return (
-        <article className={cardClassName}>
-            <div className={photoClassName}>
+        <article className={`listing-detail ${cardClassName}`}>
+            <div className={`listing-detail-photo ${photoClassName}`}>
                 <Image
                     src={photo}
                     alt={item.photo_path ? item.title : ""}
@@ -98,7 +98,7 @@ async function ListingDetails({ params }: ListingPageProps) {
                 />
             </div>
 
-            <div className={detailsClassName}>
+            <div className={`listing-detail-content ${detailsClassName}`}>
                 <p className="inline-flex self-start rounded-full bg-[#F7E5BC] px-3 py-1 text-xs font-semibold capitalize text-[#4F412A]">
                     {item.category}
                 </p>
@@ -107,38 +107,39 @@ async function ListingDetails({ params }: ListingPageProps) {
                     {item.title}
                 </h1>
 
-                <dl className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-                    <dt className="text-[#50563F]">Condition</dt>
-                    <dd className="rounded-full bg-[#E5EAD8] px-3 py-1 font-medium capitalize text-[#353B26]">
+                <dl className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CCD6BD] bg-[#EDF1E4] px-4 py-3 text-sm">
+                    <dt className="font-medium text-[#50563F]">Condition</dt>
+                    <dd className="rounded-full bg-[#DCE6CE] px-3 py-1 font-semibold capitalize text-[#353B26]">
                         {item.condition}
                     </dd>
                 </dl>
 
-                <div className="mt-7 border-t border-[#E4D9BC] pt-5">
-                    <h2 className="text-sm font-semibold text-[#353B26]">
+                <div className="mt-4 rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] p-4 sm:p-5">
+                    <h2 className="font-semibold text-[#353B26]">
                         About this item
                     </h2>
-                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#50563F]">
+                    <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-[#50563F]">
                         {item.description}
                     </p>
                 </div>
-
-                {!user ? (
-                    <Link
-                        href="/login"
-                        className="mt-6 inline-flex min-h-11 items-center self-start rounded-full bg-[#353B26] px-5 text-sm font-semibold text-[#FFF3DD] hover:bg-[#F0BE6F] hover:text-[#353B26] motion-safe:transition-colors"
-                    >
-                        Sign in to reserve
-                    </Link>
-                ) : user.id === item.owner_id ? (
-                    <p className="mt-6 text-sm font-medium text-[#50563F]">
-                        You listed this item.
-                    </p>
-                ) : (
-                    <ReserveListingForm listingId={id} coinPrice={item.coin_price} />
-                )}
+                <div className="mt-5 rounded-2xl border border-[#E5CCA0] bg-[#F8E9C9] p-4">
+                    {!user ? (
+                        <Link
+                            href="/login"
+                            className="mt-6 inline-flex min-h-11 items-center self-start rounded-full bg-[#353B26] px-5 text-sm font-semibold text-[#FFF3DD] hover:bg-[#F0BE6F] hover:text-[#353B26] motion-safe:transition-colors"
+                        >
+                            Sign in to reserve
+                        </Link>
+                    ) : user.id === item.owner_id ? (
+                        <p className="mt-6 text-sm font-medium text-[#50563F]">
+                            You listed this item.
+                        </p>
+                    ) : (
+                        <ReserveListingForm listingId={id} coinPrice={item.coin_price} />
+                    )}
+                </div>
             </div>
-        </article>
+        </article >
     )
 }
 

@@ -47,7 +47,7 @@ function ListingCard({
             href={`/listings/${item.id}`}
             className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#59623B]"
         >
-            <article className="group overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] shadow-sm hover:border-[#B9AA7D] hover:shadow-md motion-safe:transition-[translate,border-color,box-shadow] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-1">
+            <article className="listing-card overflow-hidden rounded-2xl border border-[#E4D9BC] bg-[#FFFCF6] shadow-sm hover:border-[#B9AA7D] hover:shadow-md">
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#EDE6D2]">
                     <Image
                         unoptimized={Boolean(item.photo)}
@@ -55,26 +55,45 @@ function ListingCard({
                         alt={item.photo ? item.title : ""}
                         fill
                         sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
+                        className="listing-card-photo object-cover"
                     />
                 </div>
 
-                <div className="space-y-2 p-4">
-                    <p className="inline-flex rounded-full bg-[#F7E5BC] px-2.5 py-1 text-xs font-medium text-[#4F412A]">
-                        {item.category}
-                    </p>
-                    <h2 className="text-base font-semibold leading-snug">
-                        {item.title}
-                    </h2>
-                    <p className="text-sm text-[#50563F]">
-                        {item.condition}
-                        {item.owner && <> · Listed by {item.owner}</>}
-                    </p>
-                    {campusName && (
-                        <p className="text-xs font-medium text-[#50563F]">
-                            {campusName}
+                <div className="space-y-3 p-4">
+                    <div className="space-y-2">
+                        <p className="inline-flex rounded-full bg-[#F7E5BC] px-2.5 py-1 text-xs font-semibold text-[#4F412A]">
+                            {item.category}
                         </p>
-                    )}
+
+                        <h2 className="break-words text-lg font-semibold leading-snug tracking-tight text-[#353B26]">
+                            {item.title}
+                        </h2>
+                    </div>
+
+                    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-[#E4D9BC] pt-3 text-sm">
+                        <dt className="text-[#636750]">Condition</dt>
+                        <dd className="break-words font-medium text-[#353B26]">
+                            {item.condition}
+                        </dd>
+
+                        {campusName && (
+                            <>
+                                <dt className="text-[#636750]">Campus</dt>
+                                <dd className="break-words font-medium text-[#353B26]">
+                                    {campusName}
+                                </dd>
+                            </>
+                        )}
+
+                        {item.owner && (
+                            <>
+                                <dt className="text-[#636750]">Listed by</dt>
+                                <dd className="break-words font-medium text-[#353B26]">
+                                    {item.owner}
+                                </dd>
+                            </>
+                        )}
+                    </dl>
                 </div>
             </article>
         </Link>
