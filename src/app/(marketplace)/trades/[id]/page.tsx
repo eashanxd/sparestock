@@ -25,12 +25,20 @@ async function TradeChat({ params }: ChatPageProps) {
 
     const { data: trade, error: tradeError } = await supabase
         .from("trades")
-        .select("item_title, status")
+        .select("item_title, status, seller_accepted_at")
         .eq("id", id)
         .maybeSingle()
 
     if (tradeError) return <p role="alert">Couldn’t load this trade.</p>
     if (!trade) notFound()
+
+    if (!trade.seller_accepted_at) {
+        return (
+            <p className="rounded-2xl border border-[#D2C5A5] bg-[#FFFCF6] p-5 text-sm text-[#50563F]">
+                Chat opens after the seller accepts the reservation.
+            </p>
+        )
+    }
 
     const { data: messages, error: messagesError } = await supabase
         .from("trade_messages")

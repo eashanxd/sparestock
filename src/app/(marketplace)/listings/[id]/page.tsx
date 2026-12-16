@@ -5,6 +5,8 @@ import { notFound } from "next/navigation"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
+import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+
 import ReserveListingForm from "./reserve-listing-form"
 
 import { createClient } from "@/lib/supabase/server"
@@ -79,7 +81,24 @@ async function ListingDetails({ params }: ListingPageProps) {
 
     if (!item) notFound()
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const secretKey = process.env.SUPABASE_SECRET_KEY
+
+    const ownerLookup = url && secretKey
+        ? createSupabaseClient(url, secretKey, {
+            auth: { persistSession: false, autoRefreshToken: false },
+        }).auth.admin.getUserById(item.owner_id)
+        : Promise.resolve(null)
+
+    const [{ data: { user } }, ownerResult] = await Promise.all([
+        supabase.auth.getUser(),
+        ownerLookup,
+    ])
+
+    const displayName = ownerResult?.data?.user?.user_metadata?.display_name
+    const ownerName = typeof displayName === "string" && displayName.trim()
+        ? displayName.trim()
+        : "Campus member"
 
     const photo = item.photo_path
         ? supabase.storage.from("listing-photos").getPublicUrl(item.photo_path).data.publicUrl
@@ -106,6 +125,10 @@ async function ListingDetails({ params }: ListingPageProps) {
                 <h1 className="mt-4 break-words font-serif text-4xl leading-tight tracking-tight text-[#353B26] first-letter:uppercase lg:text-5xl">
                     {item.title}
                 </h1>
+
+                <p className="mt-2 break-words text-sm text-[#50563F]">
+                    Listed by <span className="font-semibold text-[#353B26]">{ownerName}</span>
+                </p>
 
                 <dl className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CCD6BD] bg-[#EDF1E4] px-4 py-3 text-sm">
                     <dt className="font-medium text-[#50563F]">Condition</dt>

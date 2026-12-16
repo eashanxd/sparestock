@@ -1,14 +1,12 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { connection } from "next/server"
-import { Suspense } from "react"
+import { Suspense, type ReactNode } from "react"
 
 import { createClient } from "@/lib/supabase/server"
 
-import TradeActions from "./trade-actions"
-
-import type { ReactNode } from "react"
 import ClearTradeHistoryButton from "./clear-trade-history-button"
+import TradeActions from "./trade-actions"
 
 const statuses = {
     requested: ["Requested", "bg-[#FFE6A1] text-[#674600]"],
@@ -27,6 +25,7 @@ type Trade = {
     coins: number
     coins_held: boolean
     status: keyof typeof statuses
+    seller_accepted_at: string | null
 }
 
 type TradeGroup = {
@@ -83,7 +82,11 @@ function TradePanel({
                 <ul className="divide-y divide-[#E4D9BC] bg-[#FFFCF6]">
                     {group.trades.map((trade) => {
                         const incoming = trade.owner_id === userId
-                        const [label, badgeStyle] = statuses[trade.status]
+                        const sellerAccepted = trade.seller_accepted_at !== null
+                        const [label, badgeStyle] =
+                            sellerAccepted && trade.status === "requested"
+                                ? statuses.accepted
+                                : statuses[trade.status]
                         const coinLabel = `${trade.coins} ${trade.coins === 1 ? "coin" : "coins"}`
 
                         return (
@@ -96,22 +99,27 @@ function TradePanel({
                                         {label}
                                     </span>
                                 </div>
+
                                 <p className="text-sm text-[#50563F]">
                                     {incoming ? "Incoming" : "Outgoing"} · {coinLabel}
                                     {trade.coins_held && " held"}
                                 </p>
 
-                                <Link
-                                    href={`/trades/${trade.id}`}
-                                    className="inline-block rounded-full border border-[#B9AF8C] px-3 py-1.5 text-sm font-semibold text-[#353B26] hover:bg-[#F7E5BC] motion-safe:transition-colors"
-                                >
-                                    Open chat
-                                </Link>
+                                {sellerAccepted && (
+                                    <Link
+                                        href={`/trades/${trade.id}`}
+                                        className="inline-block rounded-full border border-[#B9AF8C] px-3 py-1.5 text-sm font-semibold text-[#353B26] hover:bg-[#F7E5BC] motion-safe:transition-colors"
+                                    >
+                                        Open chat
+                                    </Link>
+                                )}
 
                                 {trade.status === "requested" && trade.coins_held && (
                                     <TradeActions
                                         tradeId={trade.id}
-                                        canConfirm={trade.requester_id === userId}
+                                        canAccept={incoming && !sellerAccepted}
+                                        canConfirm={trade.requester_id === userId && sellerAccepted}
+                                        sellerAccepted={sellerAccepted}
                                     />
                                 )}
                             </li>
@@ -134,7 +142,7 @@ async function UserTrades() {
     const [tradesResult, hiddenResult] = await Promise.all([
         supabase
             .from("trades")
-            .select("id, owner_id, requester_id, item_title, coins, coins_held, status")
+            .select("id, owner_id, requester_id, item_title, coins, coins_held, status, seller_accepted_at")
             .order("created_at", { ascending: false }),
         supabase
             .from("hidden_trade_history")
