@@ -50,11 +50,7 @@ export async function finishTrade(
     return ""
 }
 
-export async function acceptTrade(
-    tradeId: string,
-    _previousMessage: string,
-    _formData: FormData
-): Promise<string> {
+export async function acceptTrade(tradeId: string): Promise<string> {
     if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tradeId)) {
         return "This trade link is invalid."
     }

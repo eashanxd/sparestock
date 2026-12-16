@@ -61,7 +61,7 @@ export default function MarketplaceShell({
             </aside>
 
             <div className="min-w-0">
-                <header className="border-b border-[#E4D9BC]">
+                <header className="relative border-b border-[#E4D9BC]">
                     <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-8">
                         {displayName && (
                             <div className="flex min-w-0 items-center gap-2.5">

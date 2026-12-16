@@ -83,9 +83,9 @@ export default function TradeActions({
                 </p>
             )}
 
-            {message && (
+            {(acceptMessage || message) && (
                 <p role="alert" className="text-sm text-[#8C462B]">
-                    {message}
+                    {acceptMessage || message}
                 </p>
             )}
         </form>

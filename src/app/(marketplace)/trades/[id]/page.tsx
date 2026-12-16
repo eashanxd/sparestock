@@ -56,12 +56,17 @@ async function TradeChat({ params }: ChatPageProps) {
     return (
         <section className="overflow-hidden rounded-2xl border border-[#D2C5A5] bg-[#FFFCF6]">
             <TradeChatRealtime key={id} tradeId={id} />
-            <header className="border-b border-[#E4D9BC] px-5 py-4">
-                <h1 className="font-serif text-3xl text-[#353B26]">{trade.item_title}</h1>
-                <p className="mt-1 text-sm text-[#50563F]">Trade chat</p>
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CCD6BD] bg-[#EDF1E4] px-5 py-4">
+                <h1 className="min-w-0 break-words font-serif text-2xl leading-tight text-[#353B26] sm:text-3xl">
+                    {trade.item_title}
+                </h1>
+
+                <span className="rounded-full border border-[#CCD6BD] bg-[#FFFCF6] px-3 py-1 text-xs font-semibold text-[#50563F]">
+                    {canSend ? "Pickup chat" : "Chat closed"}
+                </span>
             </header>
 
-            <div className="max-h-[50dvh] min-h-48 overflow-y-auto p-5">
+            <div className="max-h-[50dvh] min-h-48 overflow-y-auto bg-[#FAF6EC] px-4 py-5 sm:px-5">
                 {thread.length === 0 ? (
                     <p className="text-sm text-[#50563F]">No messages yet.</p>
                 ) : (
@@ -71,8 +76,15 @@ async function TradeChat({ params }: ChatPageProps) {
 
                             return (
                                 <li key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                                    <p className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm text-[#353B26] ${mine ? "bg-[#E5EAD8]" : "bg-[#F7E5BC]"}`}>
-                                        <span className="sr-only">{mine ? "You: " : "Trade partner: "}</span>
+                                    <p
+                                        className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl border px-4 py-2.5 text-sm leading-relaxed text-[#353B26] ${mine
+                                                ? "rounded-br-sm border-[#CBD5BC] bg-[#E2EAD7]"
+                                                : "rounded-bl-sm border-[#E4D9BC] bg-[#FFFCF6]"
+                                            }`}
+                                    >
+                                        <span className="sr-only">
+                                            {mine ? "You: " : "Trade partner: "}
+                                        </span>
                                         {message.body}
                                     </p>
                                 </li>

@@ -91,7 +91,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
     }
 
     return (
-        <details className="relative">
+        <details className="sm:relative">
             <summary
                 aria-label={`Notifications, ${unreadCount} unread`}
                 className="relative grid size-11 cursor-pointer list-none place-items-center rounded-full border border-[#B9AF8C] bg-[#FFFCF6] text-[#353B26] hover:bg-[#F7E5BC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#59623B] [&::-webkit-details-marker]:hidden"
@@ -104,7 +104,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
                 )}
             </summary>
 
-            <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-[#D2C5A5] bg-[#FFFCF6] shadow-lg sm:w-80">
+            <div className="absolute inset-x-5 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#D2C5A5] bg-[#FFFCF6] shadow-lg sm:left-auto sm:right-0 sm:w-80">
                 <h2 className="border-b border-[#E4D9BC] px-4 py-3 font-semibold">
                     Notifications
                 </h2>
@@ -124,9 +124,8 @@ export default function NotificationBell({ userId }: { userId: string }) {
                                     event.currentTarget.closest("details")?.removeAttribute("open")
                                     void markAsRead(notification)
                                 }}
-                                className={`block break-words px-4 py-3 text-sm hover:bg-[#F7E5BC] ${
-                                    notification.is_read ? "text-[#50563F]" : "bg-[#F4F6EC] font-semibold text-[#353B26]"
-                                }`}
+                                className={`block break-words px-4 py-3 text-sm hover:bg-[#F7E5BC] ${notification.is_read ? "text-[#50563F]" : "bg-[#F4F6EC] font-semibold text-[#353B26]"
+                                    }`}
                             >
                                 {!notification.is_read && <span className="sr-only">Unread. </span>}
                                 {notification.body}

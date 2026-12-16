@@ -79,7 +79,7 @@ function TradePanel({
                     {group.emptyMessage}
                 </p>
             ) : (
-                <ul className="divide-y divide-[#E4D9BC] bg-[#FFFCF6]">
+                <ul className="space-y-3 bg-[#F8F4E9] p-3 sm:p-4">
                     {group.trades.map((trade) => {
                         const incoming = trade.owner_id === userId
                         const sellerAccepted = trade.seller_accepted_at !== null
@@ -90,12 +90,18 @@ function TradePanel({
                         const coinLabel = `${trade.coins} ${trade.coins === 1 ? "coin" : "coins"}`
 
                         return (
-                            <li key={trade.id} className="space-y-2 px-5 py-4">
-                                <div className="flex flex-wrap items-start justify-between gap-2">
-                                    <h3 className="font-semibold text-[#353B26]">
+                            <li
+                                key={trade.id}
+                                className="space-y-3 rounded-xl border border-[#E4D9BC] bg-[#FFFCF6] p-4 shadow-sm"
+                            >
+                                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                                    <h3 className="min-w-0 flex-1 break-words font-serif text-lg leading-snug text-[#353B26]">
                                         {trade.item_title}
                                     </h3>
-                                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${badgeStyle}`}>
+
+                                    <span
+                                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${badgeStyle}`}
+                                    >
                                         {label}
                                     </span>
                                 </div>
@@ -108,7 +114,7 @@ function TradePanel({
                                 {sellerAccepted && (
                                     <Link
                                         href={`/trades/${trade.id}`}
-                                        className="inline-block rounded-full border border-[#B9AF8C] px-3 py-1.5 text-sm font-semibold text-[#353B26] hover:bg-[#F7E5BC] motion-safe:transition-colors"
+                                        className="motion-safe:animate-[trade-chat-reveal_220ms_ease-out_both] inline-block rounded-full border border-[#B9AF8C] px-3 py-1.5 text-sm font-semibold text-[#353B26] hover:bg-[#F7E5BC] motion-safe:transition-colors"
                                     >
                                         Open chat
                                     </Link>
